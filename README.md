@@ -617,3 +617,133 @@ h1,h2,h3{
   <main class="device">
     <div class="zw" id="zw">
       <div class="phone">
+        <div class="screen" id="screen">
+          <div class="status"><span>9:41</span><span class="sg"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+          <div id="scr"></div>
+          <nav id="nav"></nav>
+          <div id="sheet"></div>
+          <div id="toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var LANGS=[['en','English','English'],['te','తెలుగు','Telugu'],['hi','हिन्दी','Hindi'],['ta','தமிழ்','Tamil'],['kn','ಕನ್ನಡ','Kannada']];
+var LI={en:0,te:1,hi:2,ta:3,kn:4};
+/* order of every array: en, te, hi, ta, kn */
+var T={
+chooseLang:['Choose your language','మీ భాషను ఎంచుకోండి','अपनी भाषा चुनें','உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்','ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆರಿಸಿ'],
+langHint:['You can change this anytime in Settings','సెట్టింగ్స్‌లో ఎప్పుడైనా మార్చుకోవచ్చు','आप इसे सेटिंग्स में कभी भी बदल सकते हैं','இதை அமைப்புகளில் எப்போது வேண்டுமானாலும் மாற்றலாம்','ಇದನ್ನು ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಾಯಿಸಬಹುದು'],
+cont:['Continue','కొనసాగించండి','जारी रखें','தொடரவும்','ಮುಂದುವರಿಸಿ'],
+who:['Who are you?','మీరు ఎవరు?','आप कौन हैं?','நீங்கள் யார்?','ನೀವು ಯಾರು?'],
+customer:['Customer','కస్టమర్','ग्राहक','வாடிக்கையாளர்','ಗ್ರಾಹಕ'],
+customerSub:['Find mills, compare prices, order rice','మిల్లులను కనుగొనండి, ధరలను పోల్చండి, బియ్యం ఆర్డర్ చేయండి','मिल खोजें, दाम की तुलना करें, चावल मंगाएँ','ஆலைகளைத் தேடுங்கள், விலைகளை ஒப்பிடுங்கள், அரிசி ஆர்டர் செய்யுங்கள்','ಮಿಲ್‌ಗಳನ್ನು ಹುಡುಕಿ, ಬೆಲೆ ಹೋಲಿಸಿ, ಅಕ್ಕಿ ಆರ್ಡರ್ ಮಾಡಿ'],
+owner:['Rice Mill Owner','రైస్ మిల్లు యజమాని','राइस मिल मालिक','அரிசி ஆலை உரிமையாளர்','ಅಕ್ಕಿ ಗಿರಣಿ ಮಾಲೀಕ'],
+ownerSub:['List rice, update stock, manage orders','బియ్యాన్ని జాబితా చేయండి, స్టాక్ అప్డేట్ చేయండి, ఆర్డర్లు నిర్వహించండి','चावल सूचीबद्ध करें, स्टॉक अपडेट करें, ऑर्डर संभालें','அரிசியைப் பட்டியலிடுங்கள், இருப்பைப் புதுப்பியுங்கள், ஆர்டர்களை நிர்வகியுங்கள்','ಅಕ್ಕಿ ಪಟ್ಟಿ ಮಾಡಿ, ಸ್ಟಾಕ್ ನವೀಕರಿಸಿ, ಆರ್ಡರ್ ನಿರ್ವಹಿಸಿ'],
+mobile:['Mobile number','మొబైల్ నంబర్','मोबाइल नंबर','மொபைல் எண்','ಮೊಬೈಲ್ ಸಂಖ್ಯೆ'],
+sendOtp:['Send OTP','OTP పంపండి','OTP भेजें','OTP அனுப்பு','OTP ಕಳುಹಿಸಿ'],
+enterOtp:['Enter the 4-digit OTP','4 అంకెల OTP నమోదు చేయండి','4 अंकों का OTP डालें','4 இலக்க OTP ஐ உள்ளிடவும்','4 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ'],
+verify:['Verify and continue','ధృవీకరించి కొనసాగండి','सत्यापित करें और आगे बढ़ें','சரிபார்த்து தொடரவும்','ಪರಿಶೀಲಿಸಿ ಮುಂದುವರಿಸಿ'],
+discover:['Discover','కనుగొనండి','खोजें','கண்டறி','ಹುಡುಕಿ'],
+compare:['Compare','పోల్చండి','तुलన','ஒப்பிடு','ಹೋಲಿಸಿ'],
+orders:['Orders','ఆర్డర్లు','ऑर्डर','ஆர்டர்கள்','ಆರ್ಡರ್‌ಗಳು'],
+profile:['Profile','ప్రొఫైల్','प्रोफ़ाइल','சுயவிவரம்','ಪ್ರೊಫೈಲ್'],
+dashboard:['Dashboard','డ్యాష్‌బోర్డ్','डैशबोर्ड','டாஷ்போர்டு','ಡ್ಯಾಶ್‌ಬೋರ್ಡ್'],
+products:['Products','ఉత్పత్తులు','उत्पाद','தயாரிப்புகள்','ಉತ್ಪನ್ನಗಳು'],
+stock:['Stock','స్టాక్','स्टॉक','இருப்பு','ಸ್ಟಾಕ್'],
+nearYou:['Near you','మీ దగ్గర','आपके पास','உங்கள் அருகில்','ನಿಮ್ಮ ಹತ್ತಿರ'],
+nearby:['Rice mills near you','మీ దగ్గరి రైస్ మిల్లులు','आपके पास की राइस मिलें','உங்கள் அருகிலுள்ள அரிசி ஆலைகள்','ನಿಮ್ಮ ಹತ್ತಿರದ ಅಕ್ಕಿ ಗಿರಣಿಗಳು'],
+search:['Search mills or varieties','మిల్లులు లేదా రకాలను వెతకండి','मिल या किस्म खोजें','ஆலை அல்லது ரகம் தேடு','ಮಿಲ್ ಅಥವಾ ತಳಿ ಹುಡುಕಿ'],
+all:['All','అన్నీ','सभी','அனைத்தும்','ಎಲ್ಲಾ'],
+inStock:['In stock','స్టాక్ ఉంది','स्टॉक में','இருப்பு உள்ளது','ಸ್ಟಾಕ್ ಇದೆ'],
+limited:['Limited','పరిమితం','सीमित','குறைவு','ಸೀಮಿತ'],
+outOfStock:['Out of stock','స్టాక్ లేదు','स्टॉक खत्म','இருப்பு இல்லை','ಸ್ಟಾಕ್ ಇಲ್ಲ'],
+perKg:['per kg','కిలోకు','प्रति किलो','கிலோவுக்கு','ಕೆಜಿಗೆ'],
+verified:['Verified','ధృవీకరించబడింది','सत्यापित','சரிபார்க்கப்பட்டது','ಪರಿಶೀಲಿತ'],
+kmAway:['km away','కి.మీ. దూరం','किमी दूर','கி.மீ தொலைவு','ಕಿ.ಮೀ ದೂರ'],
+varieties:['Varieties','రకాలు','किस्में','ரகங்கள்','ತಳಿಗಳು'],
+reviews:['Reviews','సమీక్షలు','समीक्षाएँ','மதிப்புரைகள்','ವಿಮರ್ಶೆಗಳು'],
+placeOrder:['Place order','ఆర్డర్ చేయండి','ऑर्डर करें','ஆர்டர் செய்யவும்','ಆರ್ಡರ್ ಮಾಡಿ'],
+quantity:['Quantity (kg)','పరిమాణం (కిలోలు)','मात्रा (किलो)','அளவு (கிலோ)','ಪ್ರಮಾಣ (ಕೆಜಿ)'],
+total:['Total','మొత్తం','कुल','மொத்தம்','ಒಟ್ಟು'],
+confirmOrder:['Confirm order','ఆర్డర్ నిర్ధారించండి','ऑर्डर की पुष्टि करें','ஆர்டரை உறுதிசெய்','ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ'],
+orderPlaced:['Order placed','ఆర్డర్ చేయబడింది','ऑर्डर हो गया','ஆர்டர் செய்யப்பட்டது','ಆರ್ಡರ್ ಮಾಡಲಾಗಿದೆ'],
+stPlaced:['Placed','ఇచ్చారు','दिया गया','பதிவு','ಸಲ್ಲಿಸಲಾಗಿದೆ'],
+stConfirmed:['Confirmed','నిర్ధారించబడింది','पुष्टि हुई','உறுதி','ದೃಢಪಟ್ಟಿದೆ'],
+stReady:['Ready','సిద్ధం','तैयार','தயார்','ಸಿದ್ಧ'],
+stDelivered:['Delivered','అందించబడింది','वितरित','டெலிவரி','ತಲುಪಿಸಲಾಗಿದೆ'],
+track:['Track order','ఆర్డర్ ట్రాక్ చేయండి','ऑर्डर ट्रैक करें','ஆர்டரைக் கண்காணி','ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ'],
+history:['Order history','ఆర్డర్ చరిత్ర','ऑर्डर इतिहास','ஆர்டர் வரலாறு','ಆರ್ಡರ್ ಇತಿಹಾಸ'],
+settings:['Settings','సెట్టింగ్స్','सेटिंग्स','அமைப்புகள்','ಸೆಟ್ಟಿಂಗ್ಸ್'],
+language:['Language','భాష','भाषा','மொழி','ಭಾಷೆ'],
+switchRole:['Switch role','పాత్ర మార్చండి','भूमिका बदलें','பங்கை மாற்று','ಪಾತ್ರ ಬದಲಿಸಿ'],
+cmpTitle:['Compare prices','ధరలను పోల్చండి','दामों की तुलना','விலை ஒப்பீடு','ಬೆಲೆ ಹೋಲಿಕೆ'],
+lowest:['Lowest price','తక్కువ ధర','सबसे कम दाम','குறைந்த விலை','ಕಡಿಮೆ ಬೆಲೆ'],
+pickup:['Pickup','పికప్','पिकअप','பிக்அப்','ಪಿಕಪ್'],
+delivery:['Delivery','డెలివరీ','डिलीवरी','டெலிவரி','ಡೆಲಿವರಿ'],
+subtotal:['Subtotal','ఉప మొత్తం','उप-योग','துணை மொத்தம்','ಉಪಮೊತ್ತ'],
+deliveryFee:['Delivery fee','డెలివరీ ఛార్జీ','डिलीवरी शुल्क','டெலிவரி கட்டணம்','ಡೆಲಿವರಿ ಶುಲ்க'],
+newEnq:['New orders','కొత్త ఆర్డర్లు','नए ऑर्डर','புதிய ஆர்டர்கள்','ಹೊಸ ಆರ್ಡರ್‌ಗಳು'],
+todayOrders:['Orders today','నేటి ఆర్డర్లు','आज के ऑर्डर','இன்றைய ஆர்டர்கள்','ಇಂದಿನ ಆರ್ಡರ್‌ಗಳು'],
+stockLeft:['Stock left','మిగిలిన స్టాక్','बचा स्टॉक','மீதமுள்ள இருப்பு','ಉಳಿದ ಸ್ಟಾಕ್'],
+bizProfile:['Business profile','వ్యాపార ప్రొఫైల్','व्यवसाय प्रोफ़ाइल','வணிக சுயவிவரம்','ವ್ಯಾಪಾರ ಪ್ರೊಫೈಲ್'],
+listings:['Product listings','ఉత్పత్తి జాబితాలు','उत्पाद सूची','தயாரிப்பு பட்டியல்','ಉತ್ಪನ್ನ ಪಟ್ಟಿ'],
+stockPricing:['Stock & pricing','స్టాక్ & ధరలు','स्टॉक और दाम','இருப்பு & விலை','ಸ್ಟಾಕ್ ಮತ್ತು ಬೆಲೆ'],
+enqOrders:['Enquiries & orders','విచారణలు & ఆర్డర్లు','पूछताछ और ऑर्डर','விசாரணைகள் & ஆர்டர்கள்','ವಿಚಾರಣೆ ಮತ್ತು ಆರ್ಡರ್‌ಗಳು'],
+save:['Save','సేవ్ చేయండి','सहेजें','சேமி','ಉಳಿಸಿ'],
+addVariety:['Add variety','రకాన్ని జోడించండి','किस्म जोड़ें','ரகத்தைச் சேர்','ತಳಿ ಸೇರಿಸಿ'],
+accept:['Accept','అంగీకరించండి','स्वीकार करें','ஏற்கவும்','ಒಪ್ಪಿಕೊಳ್ಳಿ'],
+markReady:['Mark ready','సిద్ధంగా గుర్తించండి','तैयार करें','தயார் எனக் குறி','ಸಿದ್ಧ ಎಂದು ಗುರುತಿಸಿ'],
+markDelivered:['Mark delivered','అందించినట్టు గుర్తించండి','वितरित करें','டெலிவரி எனக் குறி','ತಲುಪಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ'],
+live:['Updated live','వెంటనే నవీకరించబడింది','तुरंत अपडेट','உடனே புதுப்பிக்கப்பட்டது','ತಕ್ಷಣ ನವೀಕರಿಸಲಾಗಿದೆ'],
+millName:['Mill name','మిల్లు పేరు','मिल का नाम','ஆலையின் பெயர்','ಗಿರಣಿ ಹೆಸರು'],
+location:['Location','ప్రదేశం','स्थान','இடம்','ಸ್ಥಳ'],
+phone:['Contact number','సంప్రదింపు నంబర్','संपर्क नंबर','தொடர்பு எண்','ಸಂಪರ್ಕ ಸಂಖ್ಯೆ'],
+about:['About','గురించి','परिचय','பற்றி','ಬಗ್ಗೆ'],
+feedback:['Ratings & feedback','రేటింగ్‌లు & అభిప్రాయం','रेटिंग और प्रतिक्रिया','மதிப்பீடுகள் & கருத்து','ರೇಟಿಂಗ್ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ'],
+sample:['Sample data for illustration','ఉదాహరణ డేటా మాత్రమే','केवल उदाहरण डेटा','எடுத்துக்காட்டு தரவு மட்டும்','ಉದಾಹರಣೆ ಡೇಟಾ ಮಾತ್ರ'],
+price:['Price','ధర','दाम','விலை','ಬೆಲೆ'],
+hours:['Opening hours','పని వేళలు','खुलने का समय','திறப்பு நேரம்','ತೆರೆಯುವ ಸಮಯ'],
+enquiries:['Enquiries','విచారణలు','पूछताछ','விசாரணைகள்','ವಿಚಾರಣೆಗಳು'],
+reply:['Reply','సమాధానం','जवाब दें','பதில்','ಉತ್ತರಿಸಿ'],
+replied:['Replied','సమాధానం ఇచ్చారు','जवाब दिया','பதிலளிக்கப்பட்டது','ಉತ್ತರಿಸಲಾಗಿದೆ'],
+sort:['Sort by','క్రమబద్ధీకరణ','क्रमबद्ध करें','வரிசைப்படுத்து','ವಿಂಗಡಿಸಿ'],
+distance:['Distance','దూరం','दूरी','தூரம்','ದೂರ'],
+thisWeek:['Orders this week','ఈ వారం ఆర్డర్లు','इस सप्ताह के ऑर्डर','இந்த வாரம் ஆர்டர்கள்','ಈ ವಾರದ ಆರ್ಡರ್‌ಗಳು'],
+contactOwner:['Contact owner','యజమానిని సంప్రదించండి','मालिक से संपर्क करें','உரிமையாளரைத் தொடர்பு கொள்ளவும்','ಮಾಲೀಕರನ್ನು ಸಂಪರ್ಕಿಸಿ'],
+chat:['Chat','చాట్','चैट','அரட்டை','ಚಾಟ್'],
+call:['Call','కాల్','कॉल','அழை','ಕರೆ'],
+typeMsg:['Type a message','సందేశం టైప్ చేయండి','संदेश लिखें','செய்தியை உள்ளிடவும்','ಸಂದೇಶ ಟೈಪ್ ಮಾಡಿ'],
+send:['Send','పంపండి','भेजें','அனுப்பு','ಕಳುಹಿಸಿ'],
+online:['Online','ఆన్‌లైన్','ऑनलाइन','ஆன்லைன்','ಆನ್‌ಲೈನ್'],
+listed:['Listed','జాబితాలో ఉంది','सूचीबद्ध','பட்டியலில்','ಪಟ್ಟಿಯಲ್ಲಿದೆ'],
+rating:['Rating','రేటింగ్','रेटिंग','மதிப்பீடு','ರೇಟಿಂಗ್'],
+back:['Back','వెనుకకు','वापस','பின்','ಹಿಂದೆ']
+};
+var V={
+sona:{n:['Sona Masoori','సోనా మసూరి','सोना मसूरी','சோனா மசூரி','ಸೋನಾ ಮಸೂರಿ'],c:'#efe4c0',g:'#b9a46a'},
+basmati:{n:['Basmati','బాస్మతి','बासमती','பாஸ்மதி','ಬಾಸ್ಮತಿ'],c:'#f8f5ea',g:'#cbbf9a'},
+brown:{n:['Brown Rice','బ్రౌన్ రైస్','ब्राउन राइस','பிரவுன் அரிசி','ಬ್ರೌನ್ ರೈಸ್'],c:'#a47445',g:'#6d4a26'},
+boiled:{n:['Boiled Rice','ఉప్పుడు బియ్యం','उसना चावल','புழுங்கல் அரிசி','ಕುಚ್ಚಲಕ್ಕಿ'],c:'#e8cf8a',g:'#a98a3c'}
+};
+var REV=[['Ravi K.',5,'Rice was fresh and the weight was exact. Delivered the same day.'],['Sunitha M.',4,'Good price compared to the market. Stock status was accurate.'],['Imran S.',5,'Easy to message the owner and confirm the order.']];
+var ST=['placed','confirmed','ready','delivered'];
+var STK={placed:'stPlaced',confirmed:'stConfirmed',ready:'stReady',delivered:'stDelivered'};
+var CMAIN=['c_home','c_compare','c_orders','c_profile'];
+var OMAIN=['o_dash','o_products','o_stock','o_orders','o_profile'];
+
+var S={
+ lang:'en',role:null,screen:'splash',hist:[],mill:1,vid:'sona',qty:50,mode:'pickup',otp:false,q:'',flt:'all',cv:'sona',sort:'price',
+ chat:null,msgs:{},addOpen:false,last:null,z:1,nc:0,
+ mills:[
+  {id:1,name:'Sri Lakshmi Rice Mill',km:2.4,rt:4.6,rc:128,ver:true,hrs:'6 AM to 7 PM',ph:'+91 98XXX XXX01',loc:'Main Road, Industrial Area',about:'Family-run mill since 1994. Fresh polished rice, direct from paddy.',v:{sona:{p:46,s:1800,l:1},basmati:{p:96,s:420,l:1},brown:{p:68,s:35,l:1},boiled:{p:38,s:2600,l:1}}},
+  {id:2,name:'Venkateswara Modern Rice Mill',km:4.1,rt:4.3,rc:86,ver:true,hrs:'7 AM to 6 PM',ph:'+91 98XXX XXX02',loc:'Market Yard Road',about:'Modern polishing line with moisture-tested paddy.',v:{sona:{p:49,s:950,l:1},basmati:{p:104,s:0,l:1},brown:{p:64,s:220,l:1},boiled:{p:40,s:1200,l:1}}},
+  {id:3,name:'Annapurna Agro Foods',km:6.8,rt:4.8,rc:212,ver:true,hrs:'6 AM to 8 PM',ph:'+91 98XXX XXX03',loc:'Highway Junction',about:'Bulk and retail packs, sorted and sealed.',v:{sona:{p:52,s:3000,l:1},basmati:{p:118,s:800,l:1},brown:{p:74,s:150,l:1},boiled:{p:42,s:1800,l:1}}},
+  {id:4,name:'Godavari Paddy Traders',km:9.5,rt:4.0,rc:41,ver:false,hrs:'8 AM to 5 PM',ph:'+91 98XXX XXX04',loc:'Canal Side Road',about:'Local paddy traders with seasonal stock.',v:{sona:{p:45,s:600,l:1},basmati:{p:82,s:60,l:1},brown:{p:60,s:0,l:1},boiled:{p:35,s:900,l:1}}}
+ ],
+ orders:[
+  {id:'PC-1052',mill:1,cust:'Ravi K.',mine:false,v:'boiled',qty:100,p:38,st:'placed',date:'Today'},
